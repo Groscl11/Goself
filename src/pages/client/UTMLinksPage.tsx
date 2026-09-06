@@ -7,6 +7,7 @@ import { supabase, supabaseUrl } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { DashboardLayout } from '../../components/layouts/DashboardLayout';
 import { clientMenuItems } from './clientMenuItems';
+import { AttributionEmbedStatus } from '../../components/affiliate/AttributionEmbedStatus';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -358,6 +359,10 @@ export default function UTMLinksPage() {
   return (
     <DashboardLayout menuItems={clientMenuItems}>
       <div className="p-6 max-w-7xl mx-auto space-y-6">
+
+        {/* Order-attribution setup state — clicks track without any merchant
+            action, but linking orders back to a link needs the theme embed. */}
+        <AttributionEmbedStatus clientId={clientId} />
 
         {/* Header */}
         <div className="flex items-center justify-between">
