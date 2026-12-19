@@ -20,6 +20,8 @@ import {
   Eye,
   Award,
   DollarSign,
+  CheckCircle,
+  XCircle,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { Button } from '../../components/ui/Button';
@@ -85,6 +87,20 @@ export function BrandDetail() {
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'overview' | 'rewards' | 'analytics'>('overview');
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [statusError, setStatusError] = useState('');
+
+  // Approve / reject without going through the edit form's Status dropdown,
+  // which until now was the only way to move an auto-created brand off pending.
+  const updateStatus = async (status: 'approved' | 'rejected') => {
+    if (!id) return;
+    setUpdatingStatus(true);
+    setStatusError('');
+    const { error } = await supabase.from('brands').update({ status }).eq('id', id);
+    if (error) setStatusError(`Couldn't update this brand: ${error.message}`);
+    else setBrand((prev) => (prev ? { ...prev, status } : prev));
+    setUpdatingStatus(false);
+  };
 
   useEffect(() => {
     if (id) {
@@ -178,6 +194,18 @@ export function BrandDetail() {
           <h1 className="text-3xl font-bold text-gray-900">{brand.name}</h1>
           {brand.tagline && <p className="text-gray-600 mt-1">{brand.tagline}</p>}
         </div>
+        {brand.status !== 'approved' && (
+          <Button variant="primary" onClick={() => updateStatus('approved')} disabled={updatingStatus}>
+            <CheckCircle className="w-4 h-4 mr-2" />
+            {updatingStatus ? 'Saving…' : 'Approve'}
+          </Button>
+        )}
+        {brand.status === 'pending' && (
+          <Button variant="secondary" onClick={() => updateStatus('rejected')} disabled={updatingStatus}>
+            <XCircle className="w-4 h-4 mr-2" />
+            Reject
+          </Button>
+        )}
         <Link to={`/admin/brands/${id}/edit`}>
           <Button variant="secondary">
             <Edit className="w-4 h-4 mr-2" />
@@ -185,6 +213,12 @@ export function BrandDetail() {
           </Button>
         </Link>
       </div>
+
+      {statusError && (
+        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+          {statusError}
+        </p>
+      )}
 
       <div className="border-b border-gray-200">
         <nav className="flex gap-8">

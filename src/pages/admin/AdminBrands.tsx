@@ -47,6 +47,8 @@ export function AdminBrands() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [industryFilter, setIndustryFilter] = useState('all');
   const [countryFilter, setCountryFilter] = useState('all');
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState('');
 
   useEffect(() => { fetchData(); }, []);
 
@@ -68,6 +70,23 @@ export function AdminBrands() {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Approve / reject straight from the list. Brands are created automatically
+  // for every client (trigger: auto_create_brand_for_client), but the only
+  // thing that fed the approval queue was a client submitting GST + PAN
+  // verification — so auto-created brands sat at `pending` forever unless an
+  // admin opened the edit form and changed the Status dropdown by hand.
+  const updateStatus = async (brandId: string, status: 'approved' | 'rejected') => {
+    setUpdatingId(brandId);
+    setActionError('');
+    const { error } = await supabase.from('brands').update({ status }).eq('id', brandId);
+    if (error) {
+      setActionError(`Couldn't update that brand: ${error.message}`);
+    } else {
+      setBrands((prev) => prev.map((b) => (b.id === brandId ? { ...b, status } : b)));
+    }
+    setUpdatingId(null);
   };
 
   const brandStats = useMemo(() => {
@@ -174,6 +193,12 @@ export function AdminBrands() {
                 </button>
               ))}
             </div>
+
+            {actionError && (
+              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+                {actionError}
+              </p>
+            )}
 
             <Card>
               {/* Filters */}
@@ -316,6 +341,26 @@ export function AdminBrands() {
                             </td>
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-2 justify-end">
+                                {brand.status !== 'approved' && (
+                                  <button
+                                    onClick={(e) => { e.stopPropagation(); updateStatus(brand.id, 'approved'); }}
+                                    disabled={updatingId === brand.id}
+                                    title="Approve this brand"
+                                    className="flex items-center gap-1 text-xs font-medium text-green-700 bg-green-50 border border-green-200 rounded-lg px-2 py-1 hover:bg-green-100 disabled:opacity-50">
+                                    <CheckCircle className="w-3.5 h-3.5" />
+                                    {updatingId === brand.id ? '…' : 'Approve'}
+                                  </button>
+                                )}
+                                {brand.status === 'pending' && (
+                                  <button
+                                    onClick={(e) => { e.stopPropagation(); updateStatus(brand.id, 'rejected'); }}
+                                    disabled={updatingId === brand.id}
+                                    title="Reject this brand"
+                                    className="flex items-center gap-1 text-xs font-medium text-gray-600 border border-gray-200 rounded-lg px-2 py-1 hover:bg-gray-50 disabled:opacity-50">
+                                    <XCircle className="w-3.5 h-3.5" />
+                                    Reject
+                                  </button>
+                                )}
                                 {brand.website_url && (
                                   <a href={brand.website_url} target="_blank" rel="noopener noreferrer"
                                     onClick={(e) => e.stopPropagation()}
