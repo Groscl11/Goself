@@ -89,6 +89,10 @@ import { StoreInstallations } from './pages/admin/StoreInstallations';
 import { AdminBrandRedemptions } from './pages/admin/AdminBrandRedemptions';
 import { AdminBrandAssociations } from './pages/admin/AdminBrandAssociations';
 import { AdminMarketplaceApprovals } from './pages/admin/AdminMarketplaceApprovals';
+import { BenefitxOverview } from './pages/admin/benefitx/BenefitxOverview';
+import { BenefitxListings } from './pages/admin/benefitx/BenefitxListings';
+import { BenefitxEmployers } from './pages/admin/benefitx/BenefitxEmployers';
+import { BenefitxEmployees } from './pages/admin/benefitx/BenefitxEmployees';
 
 const OffersPage = lazy(() => import('./pages/client/OffersPage'));
 const LoyaltyProgramPage = lazy(() => import('./pages/client/LoyaltyProgramPage'));
@@ -200,6 +204,11 @@ function App() {
           <Route path="/admin/global-users" element={<RoleBasedRoute allowedRoles={['admin']}><GlobalUsers /></RoleBasedRoute>} />
           <Route path="/admin/referral-analytics" element={<RoleBasedRoute allowedRoles={['admin']}><ReferralAnalytics /></RoleBasedRoute>} />
           <Route path="/admin/billing" element={<RoleBasedRoute allowedRoles={['admin']}><AdminBilling /></RoleBasedRoute>} />
+          <Route path="/admin/benefitx" element={<Navigate to="/admin/benefitx/overview" replace />} />
+          <Route path="/admin/benefitx/overview" element={<RoleBasedRoute allowedRoles={['admin']}><BenefitxOverview /></RoleBasedRoute>} />
+          <Route path="/admin/benefitx/listings" element={<RoleBasedRoute allowedRoles={['admin']}><BenefitxListings /></RoleBasedRoute>} />
+          <Route path="/admin/benefitx/employers" element={<RoleBasedRoute allowedRoles={['admin']}><BenefitxEmployers /></RoleBasedRoute>} />
+          <Route path="/admin/benefitx/employees" element={<RoleBasedRoute allowedRoles={['admin']}><BenefitxEmployees /></RoleBasedRoute>} />
           <Route path="/admin/marketplace-approvals" element={<RoleBasedRoute allowedRoles={['admin']}><AdminMarketplaceApprovals /></RoleBasedRoute>} />
           <Route path="/logout" element={<LogoutRoute />} />
           <Route path="/client/dashboard" element={<Navigate to="/client" replace />} />

@@ -1,4 +1,4 @@
-import { LayoutDashboard, Building2, Award, Gift, Users, Settings, BarChart3, Ticket, Zap, ShoppingCart, Store, Layers, RefreshCw, GitBranch, Globe, TrendingUp, CreditCard, BadgeCheck, ShieldCheck } from 'lucide-react';
+import { LayoutDashboard, Building2, Award, Gift, Users, Settings, BarChart3, Ticket, Zap, ShoppingCart, Store, Layers, RefreshCw, GitBranch, Globe, TrendingUp, CreditCard, BadgeCheck, ShieldCheck, Briefcase, Tags, Landmark, UserCheck } from 'lucide-react';
 
 export const adminMenuItems = [
   {
@@ -95,5 +95,30 @@ export const adminMenuItems = [
     label: 'Settings',
     path: '/admin/settings',
     icon: <Settings className="w-5 h-5" />,
+  },
+  // BenefitX: corporate-employee offers channel, run on RewardHub offers and codes.
+  {
+    label: 'Overview',
+    path: '/admin/benefitx/overview',
+    icon: <Briefcase className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Listings',
+    path: '/admin/benefitx/listings',
+    icon: <Tags className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Employers',
+    path: '/admin/benefitx/employers',
+    icon: <Landmark className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Employees',
+    path: '/admin/benefitx/employees',
+    icon: <UserCheck className="w-5 h-5" />,
+    section: 'BenefitX',
   },
 ];
