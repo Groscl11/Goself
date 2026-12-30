@@ -103,3 +103,10 @@ export function BenefitxManageHome() {
   const first = SECTIONS.find((s) => can(access, s.scope));
   return <Navigate to={first ? first.path : '/unauthorized'} replace />;
 }
+
+/** After sign-in, a member who is also a BenefitX manager goes to their BenefitX sections; other members to /member. */
+export function MemberOrBenefitxManager() {
+  const { access, loading } = useBenefitxAccess();
+  if (loading) return <Spinner />;
+  return <Navigate to={access.sections.length > 0 ? '/admin/benefitx/manage' : '/member'} replace />;
+}

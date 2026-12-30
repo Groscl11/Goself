@@ -108,7 +108,7 @@ import { BenefitxCashback } from './pages/admin/benefitx/BenefitxCashback';
 import { BenefitxBanners } from './pages/admin/benefitx/BenefitxBanners';
 import { BenefitxManagers } from './pages/admin/benefitx/BenefitxManagers';
 import { BenefitxManagerOffers } from './pages/admin/benefitx/BenefitxManagerOffers';
-import { BenefitxAccessRoute, BenefitxManageHome } from './pages/admin/benefitx/managerAccess';
+import { BenefitxAccessRoute, BenefitxManageHome, MemberOrBenefitxManager } from './pages/admin/benefitx/managerAccess';
 import { EmployerUsage, EmployerInvite, EmployerAnnouncements, EmployerRequests } from './pages/employer/EmployerPortal';
 import { BenefitxStore, BenefitxBrand } from './pages/client/BenefitxStore';
 
@@ -163,7 +163,7 @@ function DashboardRouter() {
     case 'brand':
       return <Navigate to="/brand" replace />;
     case 'member':
-      return <Navigate to="/member" replace />;
+      return <MemberOrBenefitxManager />;
     case 'employer':
       return <Navigate to="/employer" replace />;
     default:
