@@ -4,16 +4,31 @@ import { Link, useLocation } from 'react-router-dom';
 import { MoreHorizontal, X, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { ListingStatus } from './benefitxApi';
 import { STATUS_LABEL } from './benefitxApi';
+import { managerMenu, useBenefitxAccess } from './managerAccess';
 
 const TABS = [
   { label: 'Overview', path: '/admin/benefitx/overview' },
   { label: 'Listings', path: '/admin/benefitx/listings' },
   { label: 'Employers', path: '/admin/benefitx/employers' },
   { label: 'Employees', path: '/admin/benefitx/employees' },
+  { label: 'Searches', path: '/admin/benefitx/searches' },
+  { label: 'Referrals', path: '/admin/benefitx/referrals' },
+  { label: 'Rewards', path: '/admin/benefitx/rewards' },
+  { label: 'Gift cards', path: '/admin/benefitx/gift-cards' },
+  { label: 'Gift store', path: '/admin/benefitx/gift-store' },
+  { label: 'Deals', path: '/admin/benefitx/deals' },
+  { label: 'Cards', path: '/admin/benefitx/cards' },
+  { label: 'Card offers', path: '/admin/benefitx/card-offers' },
+  { label: 'Brands', path: '/admin/benefitx/brands' },
+  { label: 'Cashback', path: '/admin/benefitx/cashback' },
+  { label: 'Enquiries', path: '/admin/benefitx/enquiries' },
 ];
 
 export function BenefitxHeader({ title, subtitle, actions }: { title: string; subtitle: string; actions?: ReactNode }) {
   const { pathname } = useLocation();
+  const { access } = useBenefitxAccess();
+  // Managers only see the screens they may use.
+  const tabs = access.admin ? TABS : managerMenu(access).map(({ label, path }) => ({ label, path }));
   return (
     <div className="mb-5">
       <div className="flex items-start justify-between gap-3">
@@ -25,7 +40,7 @@ export function BenefitxHeader({ title, subtitle, actions }: { title: string; su
         {actions && <div className="flex flex-shrink-0 items-center gap-2">{actions}</div>}
       </div>
       <nav className="mt-4 flex gap-1 border-b border-gray-200" aria-label="BenefitX sections">
-        {TABS.map((t) => {
+        {tabs.map((t) => {
           const active = pathname === t.path;
           return (
             <Link

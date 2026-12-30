@@ -93,6 +93,24 @@ import { BenefitxOverview } from './pages/admin/benefitx/BenefitxOverview';
 import { BenefitxListings } from './pages/admin/benefitx/BenefitxListings';
 import { BenefitxEmployers } from './pages/admin/benefitx/BenefitxEmployers';
 import { BenefitxEmployees } from './pages/admin/benefitx/BenefitxEmployees';
+import { BenefitxSearches } from './pages/admin/benefitx/BenefitxSearches';
+import { BenefitxReferrals } from './pages/admin/benefitx/BenefitxReferrals';
+import { BenefitxRewards } from './pages/admin/benefitx/BenefitxRewards';
+import { BenefitxEnquiries } from './pages/admin/benefitx/BenefitxEnquiries';
+import { BenefitxGiftCards } from './pages/admin/benefitx/BenefitxGiftCards';
+import { BenefitxGcHistory } from './pages/admin/benefitx/BenefitxGcHistory';
+import { BenefitxGiftStore } from './pages/admin/benefitx/BenefitxGiftStore';
+import { BenefitxDeals } from './pages/admin/benefitx/BenefitxDeals';
+import { BenefitxBrands } from './pages/admin/benefitx/BenefitxBrands';
+import { BenefitxCards } from './pages/admin/benefitx/BenefitxCards';
+import { BenefitxCardOffers } from './pages/admin/benefitx/BenefitxCardOffers';
+import { BenefitxCashback } from './pages/admin/benefitx/BenefitxCashback';
+import { BenefitxBanners } from './pages/admin/benefitx/BenefitxBanners';
+import { BenefitxManagers } from './pages/admin/benefitx/BenefitxManagers';
+import { BenefitxManagerOffers } from './pages/admin/benefitx/BenefitxManagerOffers';
+import { BenefitxAccessRoute, BenefitxManageHome } from './pages/admin/benefitx/managerAccess';
+import { EmployerUsage, EmployerInvite, EmployerAnnouncements, EmployerRequests } from './pages/employer/EmployerPortal';
+import { BenefitxStore, BenefitxBrand } from './pages/client/BenefitxStore';
 
 const OffersPage = lazy(() => import('./pages/client/OffersPage'));
 const LoyaltyProgramPage = lazy(() => import('./pages/client/LoyaltyProgramPage'));
@@ -146,6 +164,8 @@ function DashboardRouter() {
       return <Navigate to="/brand" replace />;
     case 'member':
       return <Navigate to="/member" replace />;
+    case 'employer':
+      return <Navigate to="/employer" replace />;
     default:
       return <Navigate to="/login" replace />;
   }
@@ -205,10 +225,26 @@ function App() {
           <Route path="/admin/referral-analytics" element={<RoleBasedRoute allowedRoles={['admin']}><ReferralAnalytics /></RoleBasedRoute>} />
           <Route path="/admin/billing" element={<RoleBasedRoute allowedRoles={['admin']}><AdminBilling /></RoleBasedRoute>} />
           <Route path="/admin/benefitx" element={<Navigate to="/admin/benefitx/overview" replace />} />
-          <Route path="/admin/benefitx/overview" element={<RoleBasedRoute allowedRoles={['admin']}><BenefitxOverview /></RoleBasedRoute>} />
+          <Route path="/admin/benefitx/overview" element={<BenefitxAccessRoute scope="overview"><BenefitxOverview /></BenefitxAccessRoute>} />
           <Route path="/admin/benefitx/listings" element={<RoleBasedRoute allowedRoles={['admin']}><BenefitxListings /></RoleBasedRoute>} />
           <Route path="/admin/benefitx/employers" element={<RoleBasedRoute allowedRoles={['admin']}><BenefitxEmployers /></RoleBasedRoute>} />
-          <Route path="/admin/benefitx/employees" element={<RoleBasedRoute allowedRoles={['admin']}><BenefitxEmployees /></RoleBasedRoute>} />
+          <Route path="/admin/benefitx/employees" element={<BenefitxAccessRoute scope="employees"><BenefitxEmployees /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/searches" element={<BenefitxAccessRoute scope="searches"><BenefitxSearches /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/referrals" element={<BenefitxAccessRoute scope="referrals"><BenefitxReferrals /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/rewards" element={<BenefitxAccessRoute scope="rewards"><BenefitxRewards /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/gift-cards" element={<BenefitxAccessRoute scope="gift_cards"><BenefitxGiftCards /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/gift-card-history" element={<BenefitxAccessRoute scope="gift_card_history"><BenefitxGcHistory /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/gift-store" element={<BenefitxAccessRoute scope="gift_store"><BenefitxGiftStore /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/deals" element={<BenefitxAccessRoute scope="deals"><BenefitxDeals /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/brands" element={<BenefitxAccessRoute scope="brands"><BenefitxBrands /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/cards" element={<BenefitxAccessRoute scope="cards"><BenefitxCards /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/card-offers" element={<BenefitxAccessRoute scope="card_offers"><BenefitxCardOffers /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/cashback" element={<BenefitxAccessRoute scope="cashback"><BenefitxCashback /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/banners" element={<BenefitxAccessRoute scope="banners"><BenefitxBanners /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/offers" element={<BenefitxAccessRoute scope="offers"><BenefitxManagerOffers /></BenefitxAccessRoute>} />
+          <Route path="/admin/benefitx/managers" element={<RoleBasedRoute allowedRoles={['admin']}><BenefitxManagers /></RoleBasedRoute>} />
+          <Route path="/admin/benefitx/manage" element={<BenefitxManageHome />} />
+          <Route path="/admin/benefitx/enquiries" element={<BenefitxAccessRoute scope="enquiries"><BenefitxEnquiries /></BenefitxAccessRoute>} />
           <Route path="/admin/marketplace-approvals" element={<RoleBasedRoute allowedRoles={['admin']}><AdminMarketplaceApprovals /></RoleBasedRoute>} />
           <Route path="/logout" element={<LogoutRoute />} />
           <Route path="/client/dashboard" element={<Navigate to="/client" replace />} />
@@ -226,6 +262,7 @@ function App() {
           <Route path="/client/loyalty-points" element={<RoleBasedRoute allowedRoles={['client']}><Suspense fallback={<div className="p-6 text-sm text-gray-500">Loading...</div>}><LoyaltyProgramPage /></Suspense></RoleBasedRoute>} />
           <Route path="/client/loyalty-members" element={<RoleBasedRoute allowedRoles={['client']}><LoyaltyMembers /></RoleBasedRoute>} />
           <Route path="/client/loyalty-transactions" element={<RoleBasedRoute allowedRoles={['client']}><LoyaltyTransactions /></RoleBasedRoute>} />
+          <Route path="/client/benefitx" element={<RoleBasedRoute allowedRoles={['client']}><BenefitxStore /></RoleBasedRoute>} />
           <Route path="/client/offers" element={<RoleBasedRoute allowedRoles={['client']}><Suspense fallback={<div className="p-6 text-sm text-gray-500">Loading offers...</div>}><OffersPage /></Suspense></RoleBasedRoute>} />
           <Route path="/client/rewards-catalog" element={<RoleBasedRoute allowedRoles={['client']}><RewardsCatalog /></RoleBasedRoute>} />
           <Route path="/client/brand-redemptions" element={<RoleBasedRoute allowedRoles={['client']}><BrandRedemptions /></RoleBasedRoute>} />
@@ -254,6 +291,11 @@ function App() {
           <Route path="/client/settings" element={<RoleBasedRoute allowedRoles={['client']}><ClientSettings /></RoleBasedRoute>} />
           <Route path="/client/billing" element={<RoleBasedRoute allowedRoles={['client']}><PlanBilling /></RoleBasedRoute>} />
           <Route path="/brand" element={<RoleBasedRoute allowedRoles={['brand']}><BrandDashboard /></RoleBasedRoute>} />
+          <Route path="/brand/benefitx" element={<RoleBasedRoute allowedRoles={['brand']}><BenefitxBrand /></RoleBasedRoute>} />
+          <Route path="/employer" element={<RoleBasedRoute allowedRoles={['employer']}><EmployerUsage /></RoleBasedRoute>} />
+          <Route path="/employer/invite" element={<RoleBasedRoute allowedRoles={['employer']}><EmployerInvite /></RoleBasedRoute>} />
+          <Route path="/employer/announcements" element={<RoleBasedRoute allowedRoles={['employer']}><EmployerAnnouncements /></RoleBasedRoute>} />
+          <Route path="/employer/requests" element={<RoleBasedRoute allowedRoles={['employer']}><EmployerRequests /></RoleBasedRoute>} />
           <Route path="/brand/rewards" element={<RoleBasedRoute allowedRoles={['brand']}><BrandRewards /></RoleBasedRoute>} />
           <Route path="/brand/rewards/new" element={<RoleBasedRoute allowedRoles={['brand']}><BrandRewardForm /></RoleBasedRoute>} />
           <Route path="/brand/vouchers" element={<RoleBasedRoute allowedRoles={['brand']}><BrandVouchers /></RoleBasedRoute>} />

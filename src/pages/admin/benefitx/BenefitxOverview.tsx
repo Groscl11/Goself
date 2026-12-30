@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Card } from '../../../components/ui/Card';
-import { DashboardLayout } from '../../../components/layouts/DashboardLayout';
-import { adminMenuItems } from '../adminMenuItems';
+import { BenefitxLayout } from './managerAccess';
 import { fetchOverview, CHECK_WINDOW_DAYS, type Overview } from './benefitxApi';
 import { BenefitxHeader, Notice, tdClass, thClass } from './ui';
 
@@ -65,7 +64,7 @@ export function BenefitxOverview() {
   const noTraffic = data && data.views === 0 && data.crawlers.length === 0;
 
   return (
-    <DashboardLayout menuItems={adminMenuItems} title="BenefitX">
+    <BenefitxLayout>
       <BenefitxHeader
         title="Overview"
         subtitle="Corporate-employee offers, run on RewardHub offers and codes."
@@ -198,6 +197,6 @@ export function BenefitxOverview() {
           )}
         </>
       )}
-    </DashboardLayout>
+    </BenefitxLayout>
   );
 }

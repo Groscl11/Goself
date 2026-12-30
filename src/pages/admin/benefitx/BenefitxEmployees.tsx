@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Card } from '../../../components/ui/Card';
-import { DashboardLayout } from '../../../components/layouts/DashboardLayout';
-import { adminMenuItems } from '../adminMenuItems';
-import { fetchMembers, formatDate, type MemberRow } from './benefitxApi';
+import { BenefitxLayout } from './managerAccess';
+import { fetchAlertReport, fetchMembers, formatDate, type AlertReport, type MemberRow } from './benefitxApi';
 import { BenefitxHeader, Chip, EmptyState, Notice, inputClass, tdClass, thClass } from './ui';
 
 export function BenefitxEmployees() {
@@ -10,12 +9,14 @@ export function BenefitxEmployees() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [employer, setEmployer] = useState('all');
+  const [alerts, setAlerts] = useState<AlertReport | null>(null);
 
   useEffect(() => {
     fetchMembers()
       .then(setMembers)
       .catch((e) => setError((e as Error).message))
       .finally(() => setLoading(false));
+    fetchAlertReport(30).then(setAlerts);
   }, []);
 
   const byEmployer = useMemo(() => {
@@ -34,13 +35,15 @@ export function BenefitxEmployees() {
   const visible = employer === 'all' ? members : members.filter((m) => (m.employer_id || 'none') === employer);
 
   return (
-    <DashboardLayout menuItems={adminMenuItems} title="BenefitX">
+    <BenefitxLayout>
       <BenefitxHeader
         title="Employees"
         subtitle="People who signed up on BenefitX with a work email. Addresses are masked; the full address never reaches this screen."
       />
 
       {error && <Notice kind="error" onClose={() => setError('')}>{error}</Notice>}
+
+      {alerts && <AlertsCard r={alerts} />}
 
       {loading ? (
         <Card><p className="py-6 text-center text-sm text-gray-500">Loading employees…</p></Card>
@@ -106,6 +109,43 @@ export function BenefitxEmployees() {
           </Card>
         </>
       )}
-    </DashboardLayout>
+    </BenefitxLayout>
+  );
+}
+
+const KIND_LABEL = { new_offers: 'New-offer alerts', expiring: 'End-date reminders', digest: 'Weekly round-up' } as const;
+
+/** Who follows what, and the alert emails of the last 30 days. */
+function AlertsCard({ r }: { r: AlertReport }) {
+  const off = r.switched_off;
+  return (
+    <Card padding="sm" className="mb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold text-gray-900">Alerts</p>
+          <p className="mt-1 text-xs text-gray-500">{r.members_following} {r.members_following === 1 ? 'employee follows' : 'employees follow'} brands or categories ({r.follows} follows in all).</p>
+          <div className="mt-2 flex max-w-xl flex-wrap gap-1">
+            {r.top.length === 0 ? <Chip>Nobody follows anything yet</Chip> : r.top.map((t) => (
+              <Chip key={`${t.kind}:${t.target}`} tone={t.kind === 'brand' ? 'blue' : 'teal'} title={t.kind === 'brand' ? 'Brand' : 'Category'}>{t.target.replace(/-/g, ' ')} · {t.n}</Chip>
+            ))}
+          </div>
+        </div>
+        <div className="text-xs text-gray-600">
+          <p className="mb-1 font-medium text-gray-900">Emails, last {r.days} days</p>
+          {(Object.keys(KIND_LABEL) as (keyof typeof KIND_LABEL)[]).map((k) => {
+            const e = r.emails[k];
+            return (
+              <p key={k} className="flex items-center gap-1.5 py-0.5">
+                <span className="w-36">{KIND_LABEL[k]}</span>
+                <Chip tone={e?.sent ? 'green' : 'gray'}>{e?.sent ?? 0} sent</Chip>
+                {!!e?.failed && <Chip tone="red">{e.failed} failed</Chip>}
+                {!!off[k] && <Chip tone="amber" title="Employees who switched this email off">{off[k]} switched off</Chip>}
+              </p>
+            );
+          })}
+          {Object.keys(r.emails).length === 0 && <p className="mt-1 text-gray-500">No emails yet: they start once the mail service key is set on the BenefitX site.</p>}
+        </div>
+      </div>
+    </Card>
   );
 }

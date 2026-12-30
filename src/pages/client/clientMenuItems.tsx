@@ -23,6 +23,7 @@ import {
   PieChart,
   SlidersHorizontal,
   Layers,
+  Briefcase,
 } from 'lucide-react';
 
 export const clientMenuItems = [
@@ -73,6 +74,12 @@ export const clientMenuItems = [
     label: 'Offers',
     path: '/client/offers',
     icon: <Tag className="w-4 h-4" />,
+  },
+  {
+    section: 'Rewards & Offers',
+    label: 'BenefitX',
+    path: '/client/benefitx',
+    icon: <Briefcase className="w-4 h-4" />,
   },
   {
     section: 'Rewards & Offers',

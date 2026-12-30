@@ -178,7 +178,7 @@ export function UserForm() {
           newData.brand_id = '';
         } else if (value === 'brand') {
           newData.client_id = '';
-        } else if (value === 'admin' || value === 'member') {
+        } else if (value === 'admin' || value === 'member' || value === 'employer') {
           newData.client_id = '';
           newData.brand_id = '';
         }
@@ -353,6 +353,7 @@ export function UserForm() {
                   <option value="member">Member</option>
                   <option value="client">Client</option>
                   <option value="brand">Brand</option>
+                  <option value="employer">Employer (HR)</option>
                   <option value="admin">Admin</option>
                 </select>
                 <p className="text-sm text-gray-500 mt-1">
@@ -360,6 +361,7 @@ export function UserForm() {
                   {formData.role === 'client' && 'Can manage membership programs and members'}
                   {formData.role === 'brand' && 'Can manage brand profile and rewards'}
                   {formData.role === 'member' && 'Can access membership portal and redeem rewards'}
+                  {formData.role === 'employer' && 'HR at a BenefitX company: sees staff usage, posts announcements, requests brands. After saving, link them under BenefitX → Employers → HR access. Use their work email on the company domain.'}
                 </p>
               </div>
 

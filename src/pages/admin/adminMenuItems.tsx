@@ -1,4 +1,4 @@
-import { LayoutDashboard, Building2, Award, Gift, Users, Settings, BarChart3, Ticket, Zap, ShoppingCart, Store, Layers, RefreshCw, GitBranch, Globe, TrendingUp, CreditCard, BadgeCheck, ShieldCheck, Briefcase, Tags, Landmark, UserCheck } from 'lucide-react';
+import { LayoutDashboard, Building2, Award, Gift, Users, Settings, BarChart3, Ticket, Zap, ShoppingCart, Store, Layers, RefreshCw, GitBranch, Globe, TrendingUp, CreditCard, BadgeCheck, ShieldCheck, Briefcase, Tags, Landmark, UserCheck, Search, Share2, Inbox, ShoppingBag, Percent, Image, LineChart, Wallet, Megaphone } from 'lucide-react';
 
 export const adminMenuItems = [
   {
@@ -119,6 +119,84 @@ export const adminMenuItems = [
     label: 'Employees',
     path: '/admin/benefitx/employees',
     icon: <UserCheck className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Searches',
+    path: '/admin/benefitx/searches',
+    icon: <Search className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Referrals',
+    path: '/admin/benefitx/referrals',
+    icon: <Share2 className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Rewards store',
+    path: '/admin/benefitx/rewards',
+    icon: <Gift className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Gift cards',
+    path: '/admin/benefitx/gift-cards',
+    icon: <CreditCard className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Gift card history',
+    path: '/admin/benefitx/gift-card-history',
+    icon: <LineChart className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Gift store',
+    path: '/admin/benefitx/gift-store',
+    icon: <ShoppingBag className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Deals',
+    path: '/admin/benefitx/deals',
+    icon: <Percent className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Brand profiles',
+    path: '/admin/benefitx/brands',
+    icon: <Image className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Cashback',
+    path: '/admin/benefitx/cashback',
+    icon: <Wallet className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Banners',
+    path: '/admin/benefitx/banners',
+    icon: <Megaphone className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Add offers',
+    path: '/admin/benefitx/offers',
+    icon: <Tags className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Managers',
+    path: '/admin/benefitx/managers',
+    icon: <ShieldCheck className="w-5 h-5" />,
+    section: 'BenefitX',
+  },
+  {
+    label: 'Enquiries',
+    path: '/admin/benefitx/enquiries',
+    icon: <Inbox className="w-5 h-5" />,
     section: 'BenefitX',
   },
 ];

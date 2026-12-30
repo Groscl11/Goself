@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'client' | 'brand' | 'member';
+export type UserRole = 'admin' | 'client' | 'brand' | 'member' | 'employer';
 export type BrandStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
 export type RewardStatus = 'draft' | 'pending' | 'active' | 'inactive' | 'expired';
 export type MembershipStatus = 'active' | 'expired' | 'revoked' | 'pending';

@@ -5,9 +5,10 @@ import { Card } from '../../../components/ui/Card';
 import { DashboardLayout } from '../../../components/layouts/DashboardLayout';
 import { adminMenuItems } from '../adminMenuItems';
 import {
-  deleteEmployer, fetchEmployers, fetchListings, fetchMembers, saveEmployer, setEmployerActive, slugify,
-  type Employer, type Listing, type MemberRow,
+  deleteEmployer, fetchEmployers, fetchHrLinks, fetchHrUsers, fetchListings, fetchMembers, linkHr, saveEmployer, setEmployerActive, slugify, unlinkHr,
+  type Employer, type HrLink, type Listing, type MemberRow,
 } from './benefitxApi';
+import { StudentDomains } from './StudentDomains';
 import { BenefitxHeader, Chip, EmptyState, Kebab, Modal, Notice, inputClass, labelClass, tdClass, thClass } from './ui';
 
 export function BenefitxEmployers() {
@@ -18,10 +19,13 @@ export function BenefitxEmployers() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [editing, setEditing] = useState<Employer | 'new' | null>(null);
+  const [hr, setHr] = useState<HrLink[]>([]);
+  const [hrFor, setHrFor] = useState<Employer | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [e, l, m] = await Promise.all([fetchEmployers(), fetchListings(), fetchMembers()]);
+      const [e, l, m, h] = await Promise.all([fetchEmployers(), fetchListings(), fetchMembers(), fetchHrLinks()]);
+      setHr(h);
       setEmployers(e);
       setListings(l);
       setMembers(m);
@@ -113,6 +117,7 @@ export function BenefitxEmployers() {
                           <div>
                             <p className="font-semibold text-gray-900">{e.name}</p>
                             <p className="text-xs text-gray-500">/corporate/{e.slug}</p>
+                            {(() => { const n = hr.filter((h) => h.employer_id === e.id).length; return n > 0 && <div className="mt-1"><Chip tone="blue" title="HR people who can sign in to the HR portal">{n} HR {n === 1 ? 'login' : 'logins'}</Chip></div>; })()}
                           </div>
                         </div>
                       </td>
@@ -136,6 +141,7 @@ export function BenefitxEmployers() {
                           label={`Actions for ${e.name}`}
                           items={[
                             { label: 'Edit…', onSelect: () => setEditing(e) },
+                            { label: 'HR access…', onSelect: () => setHrFor(e) },
                             {
                               label: e.is_active ? 'Hide from BenefitX' : 'Show on BenefitX',
                               onSelect: () => run(`${e.name} is now ${e.is_active ? 'hidden' : 'shown'}.`, () => setEmployerActive(e.id, !e.is_active)),
@@ -162,6 +168,10 @@ export function BenefitxEmployers() {
           </div>
         )}
       </Card>
+
+      <StudentDomains />
+
+      {hrFor && <HrAccessModal employer={hrFor} links={hr} onClose={() => setHrFor(null)} onChanged={load} />}
 
       {editing && (
         <EmployerModal
@@ -246,6 +256,49 @@ function EmployerModal({ employer, onClose, onSaved }: { employer: Employer | nu
           </div>
         </div>
       </div>
+    </Modal>
+  );
+}
+
+function HrAccessModal({ employer, links, onClose, onChanged }: { employer: Employer; links: HrLink[]; onClose: () => void; onChanged: () => Promise<void> }) {
+  const [users, setUsers] = useState<{ id: string; email: string; full_name: string | null }[]>([]);
+  const [pick, setPick] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => { fetchHrUsers().then(setUsers).catch((e) => setError((e as Error).message)); }, []);
+  const mine = links.filter((l) => l.employer_id === employer.id);
+  const linkedIds = new Set(links.map((l) => l.user_id));
+  const onDomain = (email: string) => employer.domains.includes(email.split('@')[1]?.toLowerCase() || '');
+  const free = users.filter((u) => !linkedIds.has(u.id));
+  const act = async (work: () => Promise<void>) => {
+    setBusy(true); setError('');
+    try { await work(); await onChanged(); setPick(''); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+  };
+  return (
+    <Modal title={`${employer.name}: HR access`} onClose={onClose} footer={<Button variant="secondary" size="sm" onClick={onClose}>Done</Button>}>
+      {error && <Notice kind="error" onClose={() => setError('')}>{error}</Notice>}
+      <p className="text-sm text-gray-600">HR people sign in to the Goself dashboard and see {employer.name}'s usage report (totals only), post announcements to its staff and request brands.</p>
+      <h3 className="mt-4 text-xs font-semibold uppercase tracking-wide text-gray-500">Has access</h3>
+      {mine.length === 0 ? <p className="mt-1 text-sm text-gray-500">Nobody yet.</p> : (
+        <ul className="mt-1 divide-y divide-gray-100 rounded-lg border border-gray-200">
+          {mine.map((l) => (
+            <li key={l.user_id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
+              <span><span className="font-medium text-gray-900">{l.full_name || l.email}</span>{l.full_name && <span className="text-gray-500"> · {l.email}</span>}</span>
+              <button type="button" disabled={busy} className="text-xs font-medium text-red-600 hover:underline"
+                onClick={() => { if (window.confirm(`Remove ${l.email}'s HR access to ${employer.name}? Their login stays; they just lose this company.`)) act(() => unlinkHr(l.user_id)); }}>Remove access</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-gray-500">Give access</h3>
+      <div className="mt-1 flex gap-2">
+        <select className={inputClass} value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Pick an HR user">
+          <option value="">{free.length ? 'Pick a user with the Employer (HR) role' : 'No unlinked Employer (HR) users'}</option>
+          {free.map((u) => <option key={u.id} value={u.id} disabled={!onDomain(u.email)}>{u.email}{onDomain(u.email) ? '' : ' (not on this company\'s domains)'}</option>)}
+        </select>
+        <Button size="sm" disabled={!pick || busy} onClick={() => act(() => linkHr(pick, employer.id))}>Give access</Button>
+      </div>
+      <p className="mt-2 text-xs text-gray-500">To add someone new: Users → Add user, role Employer (HR), with their work email on {employer.domains.map((d) => '@' + d).join(', ') || 'a company domain'}. Then come back here.</p>
     </Modal>
   );
 }
